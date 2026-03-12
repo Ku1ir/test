@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Frontier Stock Exchange - 1880</title>
+
+<style>
+body{
+    background:#e7d3a1;
+    font-family:Georgia, serif;
+    text-align:center;
+}
+
+h1{
+    margin-top:20px;
+}
+
+table{
+    margin:auto;
+    border-collapse:collapse;
+    width:70%;
+    background:#f6e7c1;
+}
+
+th,td{
+    border:2px solid #5b3a1a;
+    padding:10px;
+}
+
+th{
+    background:#8b5a2b;
+    color:white;
+}
+
+.green{
+color:green;
+font-weight:bold;
+}
+
+.red{
+color:red;
+font-weight:bold;
+}
+
+button{
+padding:5px 10px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Frontier Stock Exchange</h1>
+<p>Биржевая доска города</p>
+
+<br>
+
+<input id="name" placeholder="Название компании">
+<input id="price" type="number" placeholder="Цена">
+<input id="volume" type="number" placeholder="Объем">
+
+<button onclick="addCompany()">Добавить</button>
+
+<br><br>
+
+<table>
+<thead>
+<tr>
+<th>Название</th>
+<th>Цена</th>
+<th>Изменение</th>
+<th>Объем</th>
+<th>Управление</th>
+</tr>
+</thead>
+
+<tbody id="market"></tbody>
+</table>
+
+<script>
+
+let stocks = JSON.parse(localStorage.getItem("stocks")) || [];
+
+function save(){
+localStorage.setItem("stocks", JSON.stringify(stocks));
+render();
+}
+
+function render(){
+
+let table = document.getElementById("market");
+table.innerHTML="";
+
+stocks.forEach((s,i)=>{
+
+let changeClass = "";
+let changeText = s.change;
+
+if(s.change > 0){
+changeClass="green";
+changeText="+"+s.change;
+}
+
+if(s.change < 0){
+changeClass="red";
+}
+
+table.innerHTML += `
+<tr>
+<td>${s.name}</td>
+<td>$${s.price}</td>
+<td class="${changeClass}">${changeText}</td>
+<td>${s.volume}</td>
+<td>
+<button onclick="changePrice(${i},1)">+</button>
+<button onclick="changePrice(${i},-1)">-</button>
+<button onclick="removeCompany(${i})">X</button>
+</td>
+</tr>
+`;
+});
+
+}
+
+function addCompany(){
+
+let name = document.getElementById("name").value;
+let price = parseInt(document.getElementById("price").value);
+let volume = parseInt(document.getElementById("volume").value);
+
+if(!name || !price || !volume) return;
+
+stocks.push({
+name:name,
+price:price,
+volume:volume,
+change:0
+});
+
+save();
+
+document.getElementById("name").value="";
+document.getElementById("price").value="";
+document.getElementById("volume").value="";
+}
+
+function changePrice(i,val){
+
+stocks[i].price += val;
+stocks[i].change += val;
+
+save();
+
+}
+
+function removeCompany(i){
+
+stocks.splice(i,1);
+save();
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
